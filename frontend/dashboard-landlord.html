@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NaijaRent Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      .fade-enter-active,
+      .fade-leave-active {
+        transition: opacity 0.3s ease;
+      }
+      .fade-enter-from,
+      .fade-leave-to {
+        opacity: 0;
+      }
+      .slide-up-enter-active,
+      .slide-up-leave-active {
+        transition: all 0.3s ease-out;
+      }
+      .slide-up-enter-from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      .slide-up-leave-to {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 font-sans antialiased">
+    <div id="app">
+      <!-- Navigation -->
+      <nav class="bg-blue-600 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between h-16">
+            <div class="flex items-center">
+              <a href="loggedinl-index.html" class="flex items-center">
+                <div class="bg-blue p-2 rounded-md mr-2">
+                  <i class="fas fa-home text-white"></i>
+                </div>
+                <span class="text-primary text-2xl font-bold">NaijaRent</span>
+              </a>
+              <div class="hidden md:ml-10 md:flex md:space-x-8">
+                <a
+                  href="loggedinl-index.html"
+                  class="text-white hover:text-black hover:border-gray-300 border-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >Home</a
+                >
+                <a
+                  href="#"
+                  class="text-white hover:border-gray-300 hover:text-black inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >Listings</a
+                >
+                <a
+                  href="#"
+                  class="text-white hover:border-gray-300 hover:text-black inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >How It Works</a
+                >
+                <a
+                  href="#"
+                  class="text-white hover:border-gray-300 hover:text-black inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >Support</a
+                >
+              </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                    <a
+                    href="profile.html"
+                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >Profile</a
+                  >
+              <button
+                @click="logout"
+                class="text-black hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+              >
+                <i class="fas fa-sign-out-alt mr-1"></i> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Dashboard Content -->
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+          <h1 class="text-3xl font-bold text-dark mb-2">
+            Welcome, {{ user.full_name }}!
+          </h1>
+          <p class="text-gray-600 mb-6">
+            You're logged in as a {{ user.user_type }}.
+          </p>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <!-- User Info Card -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 class="font-semibold text-gray-700 mb-3 flex items-center">
+                <i class="fas fa-user-circle text-primary mr-2"></i> Account
+                Info
+              </h3>
+              <div class="space-y-2">
+                <p class="text-sm">
+                  <span class="font-medium text-gray-600">Email:</span> {{
+                  user.email }}
+                </p>
+                <p class="text-sm">
+                  <span class="font-medium text-gray-600">Phone:</span> {{
+                  user.phone || 'Not provided' }}
+                </p>
+                <p class="text-sm">
+                  <span class="font-medium text-gray-600">Member since:</span>
+                  {{ formatDate(user.created_at) }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 class="font-semibold text-gray-700 mb-3 flex items-center">
+                <i class="fas fa-bolt text-primary mr-2"></i> Quick Actions
+              </h3>
+              <div class="space-y-2">
+                <button
+                  v-if="user.user_type === 'landlord'"
+                  @click="showPropertyModal = true"
+                  class="w-full text-left px-3 py-2 bg-blue-50 text-primary rounded-md hover:bg-blue-100 transition-colors flex items-center"
+                >
+                  <i class="fas fa-plus-circle mr-2"></i> Add New Property
+                </button>
+                <button
+                  v-else
+                  @click="navigateToBrowse"
+                  class="w-full text-left px-3 py-2 bg-blue-50 text-primary rounded-md hover:bg-blue-100 transition-colors flex items-center"
+                >
+                  <i class="fas fa-search mr-2"></i> Browse Properties
+                </button>
+                <button
+                  @click="showProfileModal = true"
+                  class="w-full text-left px-3 py-2 bg-blue-50 text-primary rounded-md hover:bg-blue-100 transition-colors flex items-center"
+                >
+                  <i class="fas fa-user-edit mr-2"></i> Edit Profile
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 class="font-semibold text-gray-700 mb-3 flex items-center">
+                <i class="fas fa-chart-line text-primary mr-2"></i> Your Stats
+              </h3>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-primary">
+                    {{ stats.properties || 0 }}
+                  </p>
+                  <p class="text-xs text-gray-500">Properties</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-2xl font-bold text-primary">
+                    {{ stats.applications || 0 }}
+                  </p>
+                  <p class="text-xs text-gray-500">Applications</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Section -->
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Properties/Applications Section -->
+          <div class="md:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-dark">
+                  <i
+                    :class="['fas', user.user_type === 'landlord' ? 'fa-home' : 'fa-clipboard-list', 'text-primary', 'mr-2']"
+                  ></i>
+
+                  {{ dashboardTitle }}
+                </h2>
+                <div class="flex space-x-2">
+                  <button
+                    v-for="tab in tabs"
+                    :key="tab.id"
+                    @click="activeTab = tab.id"
+                    :class="{'bg-primary text-white': activeTab === tab.id, 'bg-gray-100 text-gray-700': activeTab !== tab.id}"
+                    class="px-3 py-1 rounded-md text-sm font-medium"
+                  >
+                    {{ tab.label }}
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="loading" class="flex justify-center py-8">
+                <i class="fas fa-spinner fa-spin text-2xl text-primary"></i>
+              </div>
+
+              <div v-else>
+                <!-- Empty State -->
+                <div
+                  v-if="filteredItems.length === 0"
+                  class="text-center py-12"
+                >
+                  <i class="fas fa-home text-4xl text-gray-300 mb-4"></i>
+                  <h3 class="text-lg font-medium text-gray-700 mb-1">
+                    {{ emptyStateTitle }}
+                  </h3>
+                  <p class="text-gray-500 mb-4">{{ emptyStateMessage }}</p>
+                  <button
+                    v-if="user.user_type === 'landlord'"
+                    @click="showPropertyModal = true"
+                    class="bg-primary text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                  >
+                    Add Property
+                  </button>
+                  <button
+                    v-else
+                    @click="navigateToBrowse"
+                    class="bg-primary text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                  >
+                    Browse Properties
+                  </button>
+                </div>
+
+                <!-- Property/Application List -->
+                <div v-else class="space-y-4">
+                  <div
+                    v-for="item in filteredItems"
+                    :key="item.id"
+                    class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                    @click="viewItemDetails(item)"
+                  >
+                    <div class="flex justify-between">
+                      <div>
+                        <h3 class="font-bold text-dark">{{ item.title }}</h3>
+                        <p class="text-sm text-gray-600 flex items-center">
+                          <i
+                            class="fas fa-map-marker-alt text-gray-400 mr-1.5"
+                          ></i>
+                          {{ item.location }}
+                        </p>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-bold text-primary">
+                          ₦{{ item.price.toLocaleString() }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                          {{ formatDate(item.created_at) }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                      <span
+                        class="text-xs px-2 py-1 rounded"
+                        :class="{
+                        'bg-green-100 text-green-800': item.status === 'approved',
+                        'bg-yellow-100 text-yellow-800': item.status === 'pending',
+                        'bg-red-100 text-red-800': item.status === 'rejected'
+                      }"
+                        v-if="user.user_type === 'renter'"
+                      >
+                        {{ item.status }}
+                      </span>
+                      <button
+                        @click.stop="user.user_type === 'landlord' ? editProperty(item) : withdrawApplication(item)"
+                        class="text-sm text-gray-500 hover:text-primary"
+                      >
+                        <i
+                          class="fas"
+                          :class="user.user_type === 'landlord' ? 'fa-edit' : 'fa-trash-alt'"
+                        ></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications/Recent Activity -->
+          <div>
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+              <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+                <i class="fas fa-bell text-primary mr-2"></i> Notifications
+              </h2>
+              <div
+                v-if="notifications.length === 0"
+                class="text-center py-4 text-gray-500"
+              >
+                <p>No new notifications</p>
+              </div>
+              <div v-else class="space-y-3">
+                <div
+                  v-for="notification in notifications.slice(0, 3)"
+                  :key="notification.id"
+                  class="p-3 bg-gray-50 rounded-md border-l-4"
+                  :class="{
+                  'border-blue-500': notification.type === 'info',
+                  'border-green-500': notification.type === 'success',
+                  'border-yellow-500': notification.type === 'warning'
+                }"
+                >
+                  <p class="text-sm font-medium">{{ notification.title }}</p>
+                  <p class="text-xs text-gray-600">
+                    {{ notification.message }}
+                  </p>
+                  <p class="text-xs text-gray-400 mt-1">
+                    {{ formatTimeAgo(notification.created_at) }}
+                  </p>
+                </div>
+                <button
+                  v-if="notifications.length > 3"
+                  @click="viewAllNotifications"
+                  class="text-sm text-primary hover:underline w-full text-center mt-2"
+                >
+                  View all ({{ notifications.length }})
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+                <i class="fas fa-clock text-primary mr-2"></i> Recent Activity
+              </h2>
+              <div
+                v-if="activities.length === 0"
+                class="text-center py-4 text-gray-500"
+              >
+                <p>No recent activity</p>
+              </div>
+              <div v-else class="space-y-4">
+                <div
+                  v-for="activity in activities.slice(0, 3)"
+                  :key="activity.id"
+                  class="flex items-start"
+                >
+                  <div class="bg-blue-100 p-2 rounded-full mr-3">
+                    <i
+                      class="fas"
+                      :class="activityIcons[activity.type]"
+                      class="text-primary text-sm"
+                    ></i>
+                  </div>
+                  <div>
+                    <p class="text-sm">{{ activity.description }}</p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      {{ formatTimeAgo(activity.created_at) }}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  v-if="activities.length > 3"
+                  @click="viewAllActivities"
+                  class="text-sm text-primary hover:underline w-full text-center mt-2"
+                >
+                  View all activity
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Add Property Modal -->
+      <transition name="fade">
+        <div
+          v-if="showPropertyModal"
+          class="fixed inset-0 z-50 overflow-y-auto"
+        >
+          <div
+            class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+          >
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+              <div
+                class="absolute inset-0 bg-gray-500 opacity-75"
+                @click="showPropertyModal = false"
+              ></div>
+            </div>
+            <span
+              class="hidden sm:inline-block sm:align-middle sm:h-screen"
+              aria-hidden="true"
+              >&#8203;</span
+            >
+            <transition name="slide-up">
+              <div
+                class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+              >
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                  <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-dark">
+                      Add New Property
+                    </h3>
+                    <button
+                      @click="showPropertyModal = false"
+                      class="text-gray-400 hover:text-gray-500"
+                    >
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Property Title</label
+                      >
+                      <input
+                        v-model="newProperty.title"
+                        type="text"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Location</label
+                      >
+                      <select
+                        v-model="newProperty.location"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      >
+                        <option value="">Select Location</option>
+                        <option v-for="city in nigerianCities" :value="city">
+                          {{ city }}
+                        </option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Price (₦)</label
+                        >
+                        <input
+                          v-model.number="newProperty.price"
+                          type="number"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block text-sm font-medium text-gray-700 mb-1"
+                          >Bedrooms</label
+                        >
+                        <select
+                          v-model.number="newProperty.bedrooms"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                        >
+                          <option v-for="n in 6" :value="n">{{ n }}</option>
+                          <option value="7+">7+</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Description</label
+                      >
+                      <textarea
+                        v-model="newProperty.description"
+                        rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      ></textarea>
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Amenities</label
+                      >
+                      <div class="flex flex-wrap gap-2">
+                        <button
+                          v-for="amenity in amenitiesList"
+                          :key="amenity"
+                          @click="toggleAmenity(amenity)"
+                          :class="{'bg-primary text-white': newProperty.amenities.includes(amenity), 'bg-gray-100 text-gray-800': !newProperty.amenities.includes(amenity)}"
+                          class="px-3 py-1 rounded-full text-xs"
+                        >
+                          {{ amenity }}
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer"
+                      @click="$refs.fileInput.click()"
+                    >
+                      <i
+                        class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"
+                      ></i>
+                      <p class="text-sm text-gray-600">
+                        Drag & drop images here or click to browse
+                      </p>
+                      <input
+                        type="file"
+                        ref="fileInput"
+                        multiple
+                        accept="image/*"
+                        @change="handleFileUpload"
+                        class="hidden"
+                      />
+                      <!-- Image Previews -->
+                      <div
+                        v-if="imagePreviews.length"
+                        class="mt-4 grid grid-cols-3 gap-2"
+                      >
+                        <div
+                          v-for="(src, index) in imagePreviews"
+                          :key="index"
+                          class="relative"
+                        >
+                          <img
+                            :src="src"
+                            alt="Preview"
+                            class="w-full h-24 object-cover rounded-md"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse"
+                >
+                  <button
+                    @click="submitProperty"
+                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm"
+                  >
+                    <i class="fas fa-plus-circle mr-2"></i> Add Property
+                  </button>
+                  <button
+                    @click="showPropertyModal = false"
+                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </transition>
+          </div>
+        </div>
+      </transition>
+
+      <!-- Edit Profile Modal -->
+      <transition name="fade">
+        <div v-if="showProfileModal" class="fixed inset-0 z-50 overflow-y-auto">
+          <div
+            class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+          >
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+              <div
+                class="absolute inset-0 bg-gray-500 opacity-75"
+                @click="showProfileModal = false"
+              ></div>
+            </div>
+            <span
+              class="hidden sm:inline-block sm:align-middle sm:h-screen"
+              aria-hidden="true"
+              >&#8203;</span
+            >
+            <transition name="slide-up">
+              <div
+                class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full"
+              >
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                  <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-dark">Edit Profile</h3>
+                    <button
+                      @click="showProfileModal = false"
+                      class="text-gray-400 hover:text-gray-500"
+                    >
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Full Name</label
+                      >
+                      <input
+                        v-model="editProfile.full_name"
+                        type="text"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Email</label
+                      >
+                      <input
+                        v-model="editProfile.email"
+                        type="email"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                        disabled
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Phone Number</label
+                      >
+                      <div class="flex">
+                        <span
+                          class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500"
+                          >+234</span
+                        >
+                        <input
+                          v-model="editProfile.phone"
+                          type="tel"
+                          class="flex-1 block w-full rounded-none rounded-r-md border-gray-300 focus:ring-primary focus:border-primary"
+                        />
+                      </div>
+                    </div>
+                    <div v-if="user.user_type === 'renter'">
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >About Me</label
+                      >
+                      <textarea
+                        v-model="editProfile.about"
+                        rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      ></textarea>
+                    </div>
+                    <div v-if="user.user_type === 'landlord'">
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Bank Details</label
+                      >
+                      <input
+                        v-model="editProfile.bankAccount"
+                        type="text"
+                        placeholder="Account Number"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary mb-2"
+                      />
+                      <select
+                        v-model="editProfile.bankName"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                      >
+                        <option value="">Select Bank</option>
+                        <option v-for="bank in nigerianBanks" :value="bank">
+                          {{ bank }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse"
+                >
+                  <button
+                    @click="updateProfile"
+                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm"
+                  >
+                    <i class="fas fa-save mr-2"></i> Save Changes
+                  </button>
+                  <button
+                    @click="showProfileModal = false"
+                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </transition>
+          </div>
+        </div>
+      </transition>
+    </div>
+
+    <script>
+      const { createApp, ref, computed, onMounted } = Vue;
+
+      createApp({
+        setup() {
+          const imagePreviews = ref([]);
+          // User data and authentication
+          const user = ref({});
+          const isAuthenticated = ref(false);
+          const loading = ref(true);
+
+          // Dashboard data
+          const stats = ref({});
+          const notifications = ref([]);
+          const activities = ref([]);
+          const properties = ref([]);
+          const applications = ref([]);
+
+          // UI state
+          const showPropertyModal = ref(false);
+          const showProfileModal = ref(false);
+          const activeTab = ref("active");
+          const activityIcons = {
+            property_added: "fa-home",
+            application_submitted: "fa-file-alt",
+            payment_received: "fa-money-bill-wave",
+            profile_updated: "fa-user-edit",
+          };
+
+          // Form data
+          const newProperty = ref({
+            title: "",
+            location: "",
+            price: 0,
+            bedrooms: 1,
+            description: "",
+            amenities: [],
+            images: [], // ADD this line
+          });
+
+          const handleFileUpload = (event) => {
+            const files = event.target.files;
+            newProperty.value.images = []; // Clear previous images
+            imagePreviews.value = []; // Clear previous previews
+
+            for (let i = 0; i < files.length; i++) {
+              newProperty.value.images.push(files[i]);
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                imagePreviews.value.push(e.target.result);
+              };
+              reader.readAsDataURL(files[i]);
+            }
+          };
+
+          const editProfile = ref({
+            full_name: "",
+            email: "",
+            phone: "",
+            about: "",
+            bankAccount: "",
+            bankName: "",
+          });
+
+          // Nigerian-specific data
+          const nigerianCities = ref([
+            "Lekki, Lagos",
+            "Victoria Island, Lagos",
+            "Ikoyi, Lagos",
+            "Maitama, Abuja",
+            "Asokoro, Abuja",
+            "Port Harcourt",
+            "Ikeja, Lagos",
+            "GRA, Benin",
+          ]);
+
+          const nigerianBanks = ref([
+            "Access Bank",
+            "First Bank",
+            "GTBank",
+            "UBA",
+            "Zenith Bank",
+            "Stanbic IBTC",
+            "Fidelity Bank",
+            "Union Bank",
+          ]);
+
+          const amenitiesList = ref([
+            "24/7 Power",
+            "Generator",
+            "Water Supply",
+            "Security",
+            "Parking",
+            "Furnished",
+            "WiFi",
+            "Pool",
+            "Gym",
+          ]);
+
+          const tabs = computed(() => {
+            if (user.value.user_type === "landlord") {
+              return [
+                { id: "active", label: "Active" },
+                { id: "pending", label: "Pending" },
+                { id: "archived", label: "Archived" },
+              ];
+            } else {
+              return [
+                { id: "active", label: "Active" },
+                { id: "approved", label: "Approved" },
+                { id: "rejected", label: "Rejected" },
+              ];
+            }
+          });
+
+          const filteredItems = computed(() => {
+            if (user.value.user_type === "landlord") {
+              return properties.value.filter((prop) => {
+                if (activeTab.value === "active")
+                  return prop.status === "active";
+                if (activeTab.value === "pending")
+                  return prop.status === "pending";
+                return prop.status === "archived";
+              });
+            } else {
+              return applications.value.filter((app) => {
+                if (activeTab.value === "active")
+                  return app.status === "pending";
+                if (activeTab.value === "approved")
+                  return app.status === "approved";
+                return app.status === "rejected";
+              });
+            }
+          });
+
+          // Helper functions
+          const formatDate = (dateString) => {
+            if (!dateString) return "";
+            const options = { year: "numeric", month: "short", day: "numeric" };
+            return new Date(dateString).toLocaleDateString("en-US", options);
+          };
+
+          const formatTimeAgo = (dateString) => {
+            if (!dateString) return "";
+            const now = new Date();
+            const date = new Date(dateString);
+            const diffInSeconds = Math.floor((now - date) / 1000);
+
+            if (diffInSeconds < 60) return "Just now";
+            if (diffInSeconds < 3600)
+              return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+            if (diffInSeconds < 86400)
+              return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+            return `${Math.floor(diffInSeconds / 86400)} days ago`;
+          };
+
+          const toggleAmenity = (amenity) => {
+            const index = newProperty.value.amenities.indexOf(amenity);
+            if (index === -1) {
+              newProperty.value.amenities.push(amenity);
+            } else {
+              newProperty.value.amenities.splice(index, 1);
+            }
+          };
+
+          // API functions
+          const fetchUserData = async () => {
+            try {
+              const token = localStorage.getItem("naijarent-token");
+
+              const res = await fetch("http://localhost:5000/api/users/me", {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              });
+
+              if (!res.ok) throw new Error("Session expired");
+
+              const data = await res.json();
+              user.value = data;
+            } catch (err) {
+              alert("Session expired. Please log in again.");
+              localStorage.clear();
+              window.location.href = "index.html";
+            }
+          };
+
+          const fetchStats = async () => {
+            const token = localStorage.getItem("naijarent-token");
+            const endpoint =
+              user.value.user_type === "landlord"
+                ? "http://localhost:5000/api/dashboard/landlord-stats"
+                : "http://localhost:5000/api/dashboard/renter-stats";
+
+            const res = await fetch(endpoint, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (res.ok) {
+              stats.value = await res.json();
+            }
+          };
+
+          // const fetchNotifications = async () => {
+          //   const token = localStorage.getItem("naijarent-token");
+          //   const res = await fetch("http://localhost:5000/api/notifications", {
+          //     headers: {
+          //       Authorization: `Bearer ${token}`,
+          //     },
+          //   });
+
+          //   if (res.ok) {
+          //     notifications.value = await res.json();
+          //   }
+          // };
+
+          // const fetchActivities = async () => {
+          //   const token = localStorage.getItem("naijarent-token");
+          //   const res = await fetch("http://localhost:5000/api/activities", {
+          //     headers: {
+          //       Authorization: `Bearer ${token}`,
+          //     },
+          //   });
+
+          //   if (res.ok) {
+          //     activities.value = await res.json();
+          //   }
+          // };
+
+          const fetchProperties = async () => {
+            const token = localStorage.getItem("naijarent-token");
+            const res = await fetch(
+              "http://localhost:5000/api/properties/my-properties",
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (res.ok) {
+              properties.value = await res.json();
+            }
+          };
+
+          const fetchApplications = async () => {
+            const token = localStorage.getItem("naijarent-token");
+            const res = await fetch(
+              "http://localhost:5000/api/applications/my-applications",
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (res.ok) {
+              applications.value = await res.json();
+            }
+          };
+          const submitProperty = async () => {
+            try {
+              const formData = new FormData();
+              formData.append("title", newProperty.title);
+              formData.append("location", newProperty.location);
+              formData.append("price", newProperty.price);
+              formData.append("bedrooms", newProperty.bedrooms);
+              formData.append("description", newProperty.description);
+              formData.append(
+                "amenities",
+                JSON.stringify(newProperty.amenities)
+              );
+
+              if (newProperty.images.length > 0) {
+                for (let i = 0; i < newProperty.value.images.length; i++) {
+                  formData.append("images", newProperty.value.images[i]);
+                }
+              }
+
+              const token = localStorage.getItem("naijarent-token");
+
+              const response = await fetch(
+                "http://localhost:5000/api/properties",
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: formData,
+                }
+              );
+
+              if (!response.ok) {
+                throw new Error("Failed to create property");
+              }
+
+              const data = await response.json();
+              alert("Property added successfully!");
+              showPropertyModal.value = false;
+              // Refresh properties list if you want here
+            } catch (error) {
+              console.error(error);
+              alert("Failed to add property.");
+            }
+          };
+
+          const updateProfile = async () => {
+            try {
+              const token = localStorage.getItem("naijarent-token");
+              const res = await fetch("http://localhost:5000/api/users/me", {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(editProfile.value),
+              });
+
+              if (!res.ok) throw new Error("Failed to update profile");
+
+              const data = await res.json();
+              user.value = data.user;
+              showProfileModal.value = false;
+              alert("Profile updated successfully!");
+            } catch (err) {
+              console.error("Error updating profile:", err);
+              alert(err.message || "Failed to update profile");
+            }
+          };
+
+          // UI actions
+          const viewItemDetails = (item) => {
+            if (user.value.user_type === "landlord") {
+              alert(`Viewing property: ${item.title}`);
+            } else {
+              alert(`Viewing application for: ${item.title}`);
+            }
+          };
+
+          const editProperty = (property) => {
+            newProperty.value = { ...property };
+            showPropertyModal.value = true;
+          };
+
+          const withdrawApplication = async (application) => {
+            if (!confirm("Are you sure you want to withdraw this application?"))
+              return;
+
+            try {
+              const token = localStorage.getItem("naijarent-token");
+              const res = await fetch(
+                `http://localhost:5000/api/applications/${application.id}`,
+                {
+                  method: "DELETE",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              );
+
+              if (!res.ok) throw new Error("Failed to withdraw application");
+
+              applications.value = applications.value.filter(
+                (app) => app.id !== application.id
+              );
+              alert("Application withdrawn successfully");
+            } catch (err) {
+              console.error("Error withdrawing application:", err);
+              alert(err.message || "Failed to withdraw application");
+            }
+          };
+
+          const viewAllNotifications = () => {
+            alert("Showing all notifications");
+          };
+
+          const viewAllActivities = () => {
+            alert("Showing all activities");
+          };
+
+          const navigateToBrowse = () => {
+            window.location.href = "index.html#property-listings";
+          };
+
+          const resetPropertyForm = () => {
+            newProperty.value = {
+              title: "",
+              location: "",
+              price: "",
+              bedrooms: 1,
+              description: "",
+              amenities: [],
+            };
+          };
+
+          const logout = () => {
+            localStorage.removeItem("naijarent-token");
+            localStorage.removeItem("naijarent-user");
+            window.location.href = "index.html";
+          };
+
+          // Initialize
+          onMounted(() => {
+            const storedUser = localStorage.getItem("naijarent-user");
+            const storedToken = localStorage.getItem("naijarent-token");
+
+            if (!storedUser || !storedToken) {
+              alert("Please log in to access the dashboard");
+              window.location.href = "index.html";
+              return;
+            }
+
+            user.value = JSON.parse(storedUser);
+            fetchUserData();
+            fetchProperties(); // ✅ now call it
+            fetchStats(); // ✅ call it
+            // fetchNotifications(); // ✅ call it
+            // fetchActivities();
+          });
+
+          const emptyStateMessage = computed(() => {
+            if (user.value.user_type === "landlord") {
+              return "Add your first property to get started";
+            } else {
+              return "Browse properties to apply";
+            }
+          });
+
+          const dashboardTitle = computed(() => {
+            return user.value.user_type === "landlord"
+              ? "Your Properties"
+              : "Your Applications";
+          });
+
+          const emptyStateTitle = computed(() => {
+            return user.value.user_type === "landlord"
+              ? "No properties listed yet"
+              : "No applications yet";
+          });
+
+          return {
+            dashboardTitle: "Welcome, Landlord",
+            // Data
+            user,
+            stats,
+            notifications,
+            activities,
+            properties,
+            applications,
+            newProperty,
+            editProfile,
+            nigerianCities,
+            nigerianBanks,
+            amenitiesList,
+            activityIcons,
+
+            // State
+            loading,
+            showPropertyModal,
+            showProfileModal,
+            activeTab,
+
+            // Computed
+            tabs,
+            filteredItems,
+
+            // Methods
+            imagePreviews,
+            handleFileUpload,
+            formatDate,
+            formatTimeAgo,
+            toggleAmenity,
+            submitProperty,
+            updateProfile,
+            viewItemDetails,
+            editProperty,
+            withdrawApplication,
+            viewAllNotifications,
+            viewAllActivities,
+            navigateToBrowse,
+            logout,
+          };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

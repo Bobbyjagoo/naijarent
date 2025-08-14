@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NaijaRent - Modern Co-Tenancy Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#2563EB", // Nigerian blue
+              secondary: "#10B981", // Green for trust
+              dark: "#1E293B",
+              light: "#F8FAFC",
+              accent: "#D97706", // Gold accent
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .fade-enter-active,
+      .fade-leave-active {
+        transition: opacity 0.3s ease;
+      } 
+      .fade-enter-from,
+      .fade-leave-to {
+        opacity: 0;
+      }
+      .slide-up-enter-active,
+      .slide-up-leave-active {
+        transition: all 0.3s ease-out;
+      }
+      .slide-up-enter-from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      .slide-up-leave-to {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 font-sans antialiased" id="app">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <a href="#" class="flex items-center">
+              <div class="bg-primary p-2 rounded-md mr-2">
+                <i class="fas fa-home text-white"></i>
+              </div>
+              <span class="text-primary text-2xl font-bold">NaijaRent</span>
+            </a>
+            <div class="hidden md:ml-10 md:flex md:space-x-8">
+              <a
+                href="#"
+                class="text-primary border-primary inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                >Home</a
+              >
+              <a
+                href="#"
+                class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                >Listings</a
+              >
+              <a
+                href="#"
+                class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                >How It Works</a
+              >
+              <a
+                href="#"
+                class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                >Support</a
+              >
+            </div>
+          </div>
+          <div class="hidden md:flex items-center space-x-4">
+            <button
+              @click="showLoginModal = true"
+              class="text-gray-600 hover:text-primary px-3 py-2 rounded-md text-sm font-medium"
+            >
+              Log In
+            </button>
+            <button
+              @click="showSignupModal = true"
+              class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
+            >
+              Sign Up
+            </button>
+          </div>
+          <div class="-mr-2 flex items-center md:hidden">
+            <button
+              @click="mobileMenuOpen = !mobileMenuOpen"
+              class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile menu -->
+      <div v-show="mobileMenuOpen" class="md:hidden">
+        <div class="pt-2 pb-3 space-y-1">
+          <a
+            href="#"
+            class="bg-blue-50 border-primary text-primary block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+            >Home</a
+          >
+          <a
+            href="#"
+            class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+            >Listings</a
+          >
+          <a
+            href="#"
+            class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+            >How It Works</a
+          >
+          <a
+            href="#"
+            class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+            >Support</a
+          >
+          <div class="pt-4 pb-3 border-t border-gray-200">
+            <div class="flex items-center px-4 space-x-3">
+              <button
+                @click="showLoginModal = true"
+                class="text-gray-600 hover:text-primary px-3 py-2 rounded-md text-sm font-medium"
+              >
+                Log In
+              </button>
+              <button
+                @click="showSignupModal = true"
+                class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
+              >
+                Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section with Nigerian context -->
+    <section class="bg-gradient-to-r from-primary to-blue-600 text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="md:flex md:items-center md:justify-between">
+          <div class="md:w-1/2">
+            <h1
+              class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl mb-6"
+            >
+              Find Your Perfect Space in Nigeria
+            </h1>
+            <p class="text-xl text-blue-100 max-w-2xl mb-8">
+              Verified listings in Lagos, Abuja, and beyond. Connect with
+              trusted roommates and landlords.
+            </p>
+            <div
+              class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4"
+            >
+              <button
+                @click="showSignupModal = true"
+                class="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition duration-200 flex items-center justify-center"
+              >
+                <i class="fas fa-user-plus mr-2"></i> Get Started
+              </button>
+              <a
+                href="https://wa.me/2348123456789"
+                class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
+              >
+                <i class="fab fa-whatsapp mr-2"></i> Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+          <div class="hidden md:block md:w-1/2 mt-10 md:mt-0">
+            <div class="relative">
+              <div
+                class="absolute -top-6 -left-6 w-full h-full rounded-2xl bg-blue-400 opacity-20"
+              ></div>
+              <div
+                class="relative bg-white rounded-2xl shadow-xl overflow-hidden"
+              >
+                <img
+                src="https://i.pinimg.com/736x/61/7e/b2/617eb2e63ef5a7fe782363a810322b6a.jpg"
+                  alt="Modern apartment in Lekki"
+                  class="w-full h-auto"
+                />
+                <div
+                  class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-6"
+                >
+                  <div class="flex items-center">
+                    <div class="bg-primary p-2 rounded-full mr-3">
+                      <i class="fas fa-home text-white"></i>
+                    </div>
+                    <div>
+                      <p class="text-white font-medium">3-Bedroom Apartment</p>
+                      <p class="text-blue-200 text-sm">
+                        ₦350,000/month • Lekki Phase 1
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section with Nigerian context -->
+    <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+            How NaijaRent Works
+          </h2>
+          <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+            From sign-up to securing your space in Nigeria
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-8">
+          <!-- Step 1 -->
+          <div
+            class="bg-light rounded-xl p-6 shadow-sm hover:shadow-md transition duration-200"
+          >
+            <div
+              class="bg-primary w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl mb-4"
+            >
+              1
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">
+              Verify Your Identity
+            </h3>
+            <p class="text-gray-600">
+              Complete your profile with NIN verification for security.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div
+            class="bg-light rounded-xl p-6 shadow-sm hover:shadow-md transition duration-200"
+          >
+            <div
+              class="bg-primary w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl mb-4"
+            >
+              2
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Find or List</h3>
+            <p class="text-gray-600">
+              Browse properties in Lagos, Abuja, Port Harcourt or list yours.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div
+            class="bg-light rounded-xl p-6 shadow-sm hover:shadow-md transition duration-200"
+          >
+            <div
+              class="bg-primary w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl mb-4"
+            >
+              3
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Match Roommates</h3>
+            <p class="text-gray-600">
+              Get matched with compatible Nigerians based on lifestyle.
+            </p>
+          </div>
+
+          <!-- Step 4 -->
+          <div
+            class="bg-light rounded-xl p-6 shadow-sm hover:shadow-md transition duration-200"
+          >
+            <div
+              class="bg-primary w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl mb-4"
+            >
+              4
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Move In</h3>
+            <p class="text-gray-600">
+              Sign digital agreements, pay rent securely, and move in.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Property Search Section with Nigerian cities -->
+    <section class="py-16 bg-gray-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+            Find Properties Across Nigeria
+          </h2>
+          <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+            Browse verified listings in top Nigerian cities
+          </p>
+        </div>
+
+        <!-- Search Filters -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Location</label
+              >
+              <div class="relative">
+                <select
+                  class="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                >
+                  <option value="">All Locations</option>
+                  <option>Lekki, Lagos</option>
+                  <option>Victoria Island, Lagos</option>
+                  <option>Ikoyi, Lagos</option>
+                  <option>Maitama, Abuja</option>
+                  <option>Asokoro, Abuja</option>
+                  <option>Port Harcourt</option>
+                  <option>Ikeja, Lagos</option>
+                  <option>GRA, Benin</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Rental Type</label
+              >
+              <select
+                class="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+              >
+                <option>Any Type</option>
+                <option>Entire Property</option>
+                <option>Join Shared Flat</option>
+                <option>Find Roommate First</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Price Range (₦)</label
+              >
+              <div class="flex items-center space-x-2">
+                <input
+                  type="number"
+                  placeholder="Min"
+                  class="w-1/2 pl-3 pr-2 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                />
+                <span class="text-gray-500">to</span>
+                <input
+                  type="number"
+                  placeholder="Max"
+                  class="w-1/2 pl-3 pr-2 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                />
+              </div>
+            </div>
+            <div class="flex items-end">
+              <button
+                class="w-full bg-primary text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 transition duration-200 flex items-center justify-center"
+              >
+                <i class="fas fa-search mr-2"></i> Search
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Property Listings with Nigerian properties -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Property Card 1 - Lekki -->
+          <div
+            class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition duration-200"
+          >
+            <div class="relative">
+              <img
+                src=https://i.pinimg.com/736x/94/2e/34/942e34badb8b5f834fff52fb851f4bb9.jpg
+                alt="Lekki apartment"
+                class="w-full h-48 object-cover"
+              />
+              <div
+                class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md"
+              >
+                <i
+                  class="fas fa-heart text-gray-400 hover:text-red-500 cursor-pointer"
+                ></i>
+              </div>
+              <div
+                class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4"
+              >
+                <span
+                  class="bg-secondary text-white text-xs font-semibold px-2 py-1 rounded"
+                  >Verified</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-bold text-dark">
+                    3-Bed Apartment, Lekki
+                  </h3>
+                  <p class="text-gray-500 flex items-center mt-1">
+                    <i class="fas fa-map-marker-alt text-gray-400 mr-1.5"></i>
+                    Lekki Phase 1, Lagos
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-xl font-bold text-primary">₦280,000</p>
+                  <p class="text-xs text-gray-500">per month</p>
+                </div>
+              </div>
+              <div class="flex items-center mt-4 text-sm text-gray-500">
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bed text-gray-400 mr-1.5"></i>
+                  <span>3 Beds</span>
+                </div>
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bath text-gray-400 mr-1.5"></i>
+                  <span>2 Baths</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fas fa-bolt text-gray-400 mr-1.5"></i>
+                  <span>24/7 Power</span>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center"
+              >
+                <div class="flex items-center">
+                  <img
+                    src=https://i.pinimg.com/736x/76/06/68/76066859a2f2868947def9a66b839ee8.jpg
+                    alt="Landlord"
+                    class="w-8 h-8 rounded-full mr-2"
+                  />
+                  <div>
+                    <p class="text-sm font-medium">Mr. Adekunle</p>
+                    <div class="flex items-center">
+                      <i class="fas fa-star text-yellow-400 text-xs"></i>
+                      <span class="text-xs text-gray-500 ml-1"
+                        >4.8 (12 reviews)</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <button
+                  class="text-primary hover:text-blue-700 text-sm font-medium"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Property Card 2 - Abuja -->
+          <div
+            class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition duration-200"
+          >
+            <div class="relative">
+              <img
+                src=https://i.pinimg.com/736x/37/81/80/378180816e681e8c6fb38b588504e693.jpg
+                alt="Abuja house"
+                class="w-full h-48 object-cover"
+              />
+              <div
+                class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md"
+              >
+                <i
+                  class="fas fa-heart text-gray-400 hover:text-red-500 cursor-pointer"
+                ></i>
+              </div>
+              <div
+                class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4"
+              >
+                <span
+                  class="bg-secondary text-white text-xs font-semibold px-2 py-1 rounded"
+                  >Verified</span
+                >
+                <span
+                  class="bg-accent text-white text-xs font-semibold px-2 py-1 rounded ml-2"
+                  >Roommate Matching</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-bold text-dark">
+                    4-Bed Duplex, Maitama
+                  </h3>
+                  <p class="text-gray-500 flex items-center mt-1">
+                    <i class="fas fa-map-marker-alt text-gray-400 mr-1.5"></i>
+                    Maitama, Abuja
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-xl font-bold text-primary">₦650,000</p>
+                  <p class="text-xs text-gray-500">per month</p>
+                </div>
+              </div>
+              <div class="flex items-center mt-4 text-sm text-gray-500">
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bed text-gray-400 mr-1.5"></i>
+                  <span>4 Beds</span>
+                </div>
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bath text-gray-400 mr-1.5"></i>
+                  <span>3 Baths</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fas fa-swimming-pool text-gray-400 mr-1.5"></i>
+                  <span>Pool</span>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center"
+              >
+                <div class="flex items-center">
+                  <img
+                    src="https://i.pinimg.com/736x/ff/84/8e/ff848eb535a55e2da451e4dac1cd0d4d.jpg"
+                    alt="Landlord"
+                    class="w-8 h-8 rounded-full mr-2"
+                  />
+                  <div>
+                    <p class="text-sm font-medium">Mrs. Okonkwo</p>
+                    <div class="flex items-center">
+                      <i class="fas fa-star text-yellow-400 text-xs"></i>
+                      <span class="text-xs text-gray-500 ml-1"
+                        >4.9 (18 reviews)</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <button
+                  class="text-primary hover:text-blue-700 text-sm font-medium"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Property Card 3 - VI -->
+          <div
+            class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition duration-200"
+          >
+            <div class="relative">
+              <img
+                src=https://i.pinimg.com/736x/76/06/68/76066859a2f2868947def9a66b839ee8.jpg
+                alt="VI apartment"
+                class="w-full h-48 object-cover"
+              />
+              <div
+                class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md"
+              >
+                <i class="fas fa-heart text-red-500 cursor-pointer"></i>
+              </div>
+              <div
+                class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4"
+              >
+                <span
+                  class="bg-secondary text-white text-xs font-semibold px-2 py-1 rounded"
+                  >Verified</span
+                >
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-bold text-dark">2-Bed Flat, VI</h3>
+                  <p class="text-gray-500 flex items-center mt-1">
+                    <i class="fas fa-map-marker-alt text-gray-400 mr-1.5"></i>
+                    Victoria Island, Lagos
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-xl font-bold text-primary">₦450,000</p>
+                  <p class="text-xs text-gray-500">per month</p>
+                </div>
+              </div>
+              <div class="flex items-center mt-4 text-sm text-gray-500">
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bed text-gray-400 mr-1.5"></i>
+                  <span>2 Beds</span>
+                </div>
+                <div class="flex items-center mr-4">
+                  <i class="fas fa-bath text-gray-400 mr-1.5"></i>
+                  <span>2 Baths</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fas fa-dumbbell text-gray-400 mr-1.5"></i>
+                  <span>Gym</span>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center"
+              >
+                <div class="flex items-center">
+                  <img
+                    src=https://i.pinimg.com/736x/21/65/81/2165818198f8351b6eae1ec282bbd69a.jpg
+                    alt="Landlord"
+                    class="w-8 h-8 rounded-full mr-2"
+                  />
+                  <div>
+                    <p class="text-sm font-medium">Mr. Johnson</p>
+                    <div class="flex items-center">
+                      <i class="fas fa-star text-yellow-400 text-xs"></i>
+                      <span class="text-xs text-gray-500 ml-1"
+                        >4.7 (32 reviews)</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <button
+                  class="text-primary hover:text-blue-700 text-sm font-medium"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-10">
+          <button
+            class="bg-white border border-primary text-primary px-6 py-3 rounded-lg font-medium hover:bg-primary hover:text-white transition duration-200"
+          >
+            View All Nigerian Listings
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nigerian Payment Options Section -->
+    <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+            Easy Payment Options
+          </h2>
+          <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+            Pay rent securely with your preferred Nigerian payment method
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+          <div class="bg-gray-50 p-6 rounded-xl flex flex-col items-center">
+            <div
+              class="bg-primary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center text-primary mb-4"
+            >
+              <i class="fas fa-mobile-alt text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Bank Transfer</h3>
+            <p class="text-gray-600 text-center">
+              Direct transfers to verified accounts
+            </p>
+          </div>
+          <div class="bg-gray-50 p-6 rounded-xl flex flex-col items-center">
+            <div
+              class="bg-primary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center text-primary mb-4"
+            >
+              <i class="fas fa-qrcode text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Flutterwave</h3>
+            <p class="text-gray-600 text-center">Secure online payments</p>
+          </div>
+          <div class="bg-gray-50 p-6 rounded-xl flex flex-col items-center">
+            <div
+              class="bg-primary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center text-primary mb-4"
+            >
+              <i class="fas fa-wallet text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">Paystack</h3>
+            <p class="text-gray-600 text-center">Card and bank payments</p>
+          </div>
+          <div class="bg-gray-50 p-6 rounded-xl flex flex-col items-center">
+            <div
+              class="bg-primary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center text-primary mb-4"
+            >
+              <i class="fas fa-exchange-alt text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-dark mb-2">USSD</h3>
+            <p class="text-gray-600 text-center">*723# for quick payments</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nigerian Testimonials -->
+    <section class="py-16 bg-gray-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-extrabold text-dark sm:text-4xl">
+            What Nigerians Say
+          </h2>
+          <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+            Hear from renters and landlords across Nigeria
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Testimonial 1 -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center mb-4">
+              <div class="flex-shrink-0 mr-4">
+                <img
+                  src=https://i.pinimg.com/736x/ff/84/8e/ff848eb535a55e2da451e4dac1cd0d4d.jpg
+                  alt="User"
+                  class="w-12 h-12 rounded-full"
+                />
+              </div>
+              <div>
+                <h4 class="font-bold">Amina K. (Lagos)</h4>
+                <div class="flex items-center">
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-600 italic">
+              "As a young professional in Lagos, NaijaRent helped me find
+              affordable housing in Lekki with trustworthy roommates. The NIN
+              verification gave me peace of mind."
+            </p>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center mb-4">
+              <div class="flex-shrink-0 mr-4">
+                <img
+                  src=https://i.pinimg.com/736x/21/65/81/2165818198f8351b6eae1ec282bbd69a.jpg
+                  alt="User"
+                  class="w-12 h-12 rounded-full"
+                />
+              </div>
+              <div>
+                <h4 class="font-bold">Emeka O. (Abuja)</h4>
+                <div class="flex items-center">
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-600 italic">
+              "I was relocating to Abuja for work. NaijaRent's roommate matching
+              found me compatible flatmates in Asokoro. The WhatsApp support was
+              very responsive!"
+            </p>
+          </div>
+
+          <!-- Testimonial 3 -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center mb-4">
+              <div class="flex-shrink-0 mr-4">
+                <img
+                  src=https://i.pinimg.com/736x/ff/84/8e/ff848eb535a55e2da451e4dac1cd0d4d.jpg
+                  alt="User"
+                  class="w-12 h-12 rounded-full"
+                />
+              </div>
+              <div>
+                <h4 class="font-bold">Chioma G. (Port Harcourt)</h4>
+                <div class="flex items-center">
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star text-yellow-400 text-sm"></i>
+                  <i class="fas fa-star-half-alt text-yellow-400 text-sm"></i>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-600 italic">
+              "As a landlord, I appreciate how NaijaRent handles tenant
+              verification and automatic rent collection via Flutterwave. No
+              more chasing tenants for payments!"
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nigerian CTA Section -->
+    <section class="py-16 bg-primary text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl font-extrabold sm:text-4xl mb-6">
+          Ready to Find Your Space in Nigeria?
+        </h2>
+        <p class="text-xl text-blue-100 max-w-3xl mx-auto mb-8">
+          Join thousands of Nigerians enjoying stress-free rentals with verified
+          roommates and landlords.
+        </p>
+        <div
+          class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4"
+        >
+          <button
+            @click="showSignupModal = true"
+            class="bg-white text-primary px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition duration-200"
+          >
+            Sign Up Free
+          </button>
+          <a
+            href="https://wa.me/2348123456789"
+            class="bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700 transition duration-200 flex items-center justify-center"
+          >
+            <i class="fab fa-whatsapp mr-2"></i> Chat with Us
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer with Nigerian context -->
+    <footer class="bg-dark text-gray-300 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="text-white text-lg font-semibold mb-4">NaijaRent</h3>
+            <p class="mb-4">
+              Nigeria's trusted platform for co-tenancy and rentals.
+            </p>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-400 hover:text-white">
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white">
+                <i class="fab fa-twitter"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-white">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-white text-lg font-semibold mb-4">For Renters</h3>
+            <ul class="space-y-2">
+              <li><a href="#" class="hover:text-white">Find a Place</a></li>
+              <li><a href="#" class="hover:text-white">Find Roommates</a></li>
+              <li><a href="#" class="hover:text-white">Renter Resources</a></li>
+              <li><a href="#" class="hover:text-white">Safety Tips</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-white text-lg font-semibold mb-4">For Landlords</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="#" class="hover:text-white">List Your Property</a>
+              </li>
+              <li>
+                <a href="#" class="hover:text-white">Tenant Verification</a>
+              </li>
+              <li>
+                <a href="#" class="hover:text-white">Payment Collection</a>
+              </li>
+              <li>
+                <a href="#" class="hover:text-white">Landlord Resources</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-white text-lg font-semibold mb-4">Company</h3>
+            <ul class="space-y-2">
+              <li><a href="#" class="hover:text-white">About Us</a></li>
+              <li><a href="#" class="hover:text-white">Careers</a></li>
+              <li><a href="#" class="hover:text-white">Contact</a></li>
+              <li><a href="#" class="hover:text-white">NIN Verification</a></li>
+            </ul>
+          </div>
+        </div>
+        <div
+          class="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center"
+        >
+          <p class="text-sm">© 2023 NaijaRent. All rights reserved.</p>
+          <div class="flex space-x-6 mt-4 md:mt-0">
+            <a href="#" class="text-sm hover:text-white">Privacy Policy</a>
+            <a href="#" class="text-sm hover:text-white">Terms of Service</a>
+            <a href="#" class="text-sm hover:text-white">Cookie Policy</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Login Modal with NIN option -->
+    <transition name="fade">
+      <div v-if="showLoginModal" class="fixed inset-0 z-50 overflow-y-auto">
+        <div
+          class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+        >
+          <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div
+              class="absolute inset-0 bg-gray-500 opacity-75"
+              @click="showLoginModal = false"
+            ></div>
+          </div>
+          <span
+            class="hidden sm:inline-block sm:align-middle sm:h-screen"
+            aria-hidden="true"
+            >&#8203;</span
+          >
+          <transition name="slide-up">
+            <div
+              class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+            >
+              <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-2xl font-bold text-dark">
+                    Log In to NaijaRent
+                  </h3>
+                  <button
+                    @click="showLoginModal = false"
+                    class="text-gray-400 hover:text-gray-500"
+                  >
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Email or Phone</label
+                    >
+                    <input
+                      type="text"
+                      v-model="loginData.emailOrPhone"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Password</label
+                    >
+                    <input
+                      type="password"
+                      v-model="loginData.password"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <input
+                        id="remember-me"
+                        name="remember-me"
+                        type="checkbox"
+                        class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                      />
+                      <label
+                        for="remember-me"
+                        class="ml-2 block text-sm text-gray-700"
+                        >Remember me</label
+                      >
+                    </div>
+                    <div class="text-sm">
+                      <a
+                        href="#"
+                        class="font-medium text-primary hover:text-blue-700"
+                        >Forgot password?</a
+                      >
+                    </div>
+                  </div>
+                  <button @click=" handleLogin"
+                    class="w-full bg-primary text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 transition duration-200"
+                  >
+                    Log In
+                  </button>
+                  <div class="text-center text-sm text-gray-500">
+                    Don't have an account?
+                    <a
+                      href="#"
+                      @click="showSignupModal = true; showLoginModal = false"
+                      class="font-medium text-primary hover:text-blue-700"
+                      >Sign up</a
+                    >
+                  </div>
+                  <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                      <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                      <span class="px-2 bg-white text-gray-500"
+                        >Or continue with</span
+                      >
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <button
+                      class="w-full bg-white border border-gray-300 py-2 px-4 rounded-lg hover:bg-gray-50 transition duration-200 flex items-center justify-center"
+                    >
+                      <i class="fab fa-google text-red-500 mr-2"></i> Google
+                    </button>
+                    <button
+                      class="w-full bg-white border border-gray-300 py-2 px-4 rounded-lg hover:bg-gray-50 transition duration-200 flex items-center justify-center"
+                    >
+                      <i class="fab fa-whatsapp text-green-500 mr-2"></i>
+                      WhatsApp
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </transition>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Signup Modal with NIN field -->
+    <transition name="fade">
+      <div v-if="showSignupModal" class="fixed inset-0 z-50 overflow-y-auto">
+        <div
+          class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+        >
+          <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div
+              class="absolute inset-0 bg-gray-500 opacity-75"
+              @click="showSignupModal = false"
+            ></div>
+          </div>
+          <span
+            class="hidden sm:inline-block sm:align-middle sm:h-screen"
+            aria-hidden="true"
+            >&#8203;</span
+          >
+          <transition name="slide-up">
+            <div
+              class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+            >
+              <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-2xl font-bold text-dark">Join NaijaRent</h3>
+                  <button
+                    @click="showSignupModal = false"
+                    class="text-gray-400 hover:text-gray-500"
+                  >
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >I'm a</label
+                    >
+                    <div class="grid grid-cols-2 gap-3">
+                      <button
+                        @click="userRole = 'renter'"
+                        :class="{'bg-primary text-white': userRole === 'renter', 'bg-gray-100 text-gray-700': userRole !== 'renter'}"
+                        class="py-2 px-4 rounded-lg transition duration-200 flex items-center justify-center"
+                      >
+                        <i class="fas fa-user mr-2"></i> Renter
+                      </button>
+                      <button
+                        @click="userRole = 'landlord'"
+                        :class="{'bg-primary text-white': userRole === 'landlord', 'bg-gray-100 text-gray-700': userRole !== 'landlord'}"
+                        class="py-2 px-4 rounded-lg transition duration-200 flex items-center justify-center"
+                      >
+                        <i class="fas fa-home mr-2"></i> Landlord
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Full Name</label
+                    >
+                    <input
+                      type="text"
+                      v-model="signupData.full_name"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Email</label
+                    >
+                    <input
+                      type="email"
+                      v-model="signupData.email"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Phone Number</label
+                    >
+                    <div class="flex">
+                      <span
+                        class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500"
+                        >+234</span
+                      >
+                      <input
+                        type="tel"
+                        v-model="signupData.phone"
+                        class="flex-1 block w-full rounded-none rounded-r-md border-gray-300 focus:ring-primary focus:border-primary"
+                      />
+                    </div>
+                  </div>
+                  <div v-if="userRole === 'renter'">
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >NIN (For Verification)</label
+                    >
+                    <input
+                      type="text"
+                      v-if="userRole === 'renter'" v-model="signupData.nin"
+                      placeholder="11-digit NIN"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                    <p class="mt-1 text-xs text-gray-500">
+                      Required for secure transactions
+                    </p>
+                  </div>
+                  <div v-if="userRole === 'landlord'">
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Proof of Ownership</label
+                    >
+                    <input
+                      type="file"
+                      v-if="userRole === 'landlord'" @change="e => signupData.proofOfOwnership = e.target.files[0]"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Password</label
+                    >
+                    <input
+                      type="password"
+                      v-model="signupData.password"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1"
+                      >Confirm Password</label
+                    >
+                    <input
+                      type="password"
+                      v-model="signupData.confirmPassword"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary"
+                    />
+                  </div>
+                  <div class="flex items-center">
+                    <input
+                      id="terms"
+                      name="terms"
+                      type="checkbox"
+                      class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    />
+                    <label for="terms" class="ml-2 block text-sm text-gray-700"
+                      >I agree to the
+                      <a href="#" class="text-primary hover:text-blue-700"
+                        >Terms of Service</a
+                      >
+                      and
+                      <a href="#" class="text-primary hover:text-blue-700"
+                        >Privacy Policy</a
+                      ></label
+                    >
+                  </div>
+                  <button
+                  @click="handleSignup"
+                    class="w-full bg-primary text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 transition duration-200"
+                  >
+                    Create Account
+                  </button>
+                  <div class="text-center text-sm text-gray-500">
+                    Already have an account?
+                    <a
+                      href="#"
+                      @click="showLoginModal = true; showSignupModal = false"
+                      class="font-medium text-primary hover:text-blue-700"
+                      >Log in</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </transition>
+        </div>
+      </div>
+    </transition>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

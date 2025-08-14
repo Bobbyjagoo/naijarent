@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find Your Perfect Roommate | Nigeria Shared Accommodation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-50">
+    <!--Navigation-->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between h-16">
+            <div class="flex items-center">
+              <div class="hidden md:ml-10 md:flex md:space-x-8">
+                <a
+                  href="loggedin-index.html"
+                  class="text-primary border-primary inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                  >Home</a
+                >
+                <a
+                  href="#"
+                  class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >Listings</a
+                >
+                <a
+                  href="#"
+                  class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >How It Works</a
+                >
+                <a
+                  href="#"
+                  class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                  >Support</a
+                >
+                <a
+                href="dashboard-renter.html"
+                class="text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium"
+                >Dashboard</a
+              >
+              </div>
+            </div>
+           
+            <div class="-mr-2 flex items-center md:hidden">
+              <button
+                @click="mobileMenuOpen = !mobileMenuOpen"
+                class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none"
+              >
+                <i class="fas fa-bars"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Mobile menu -->
+        <div v-show="mobileMenuOpen" class="md:hidden">
+          <div class="pt-2 pb-3 space-y-1">
+            <a
+              href="#"
+              class="bg-blue-50 border-primary text-primary block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              >Home</a
+            >
+            <a
+              href="#"
+              class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              >Listings</a
+            >
+            <a
+              href="#"
+              class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              >How It Works</a
+            >
+            <a
+              href="#"
+              class="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              >Support</a
+            >
+            <div class="hidden md:flex items-center space-x-4">
+              <template v-if="!currentUser">
+                <button @click="showLoginModal = true" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md text-sm font-medium">
+                  Log In
+                </button>
+                <button @click="showSignupModal = true" class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+                  Sign Up
+                </button>
+              </template>
+              <template v-else>
+                <a
+                  :href="currentUser.user_type === 'landlord' ? 'dashboard-landlord.html' : 'dashboard-renter.html'"
+                  class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
+                >
+                  Dashboard
+                </a>
+              </template>
+            </div>
+            
+          </div>
+        </div>
+      </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-3xl">
+      <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 py-6 px-6 text-white">
+          <div class="flex items-center">
+            <i class="fas fa-home text-3xl mr-3"></i>
+            <div>
+              <h1 class="text-2xl font-bold">Roommate Match Nigeria</h1>
+              <p class="text-indigo-100">
+                Find your perfect shared accommodation partner
+              </p>
+            </div>
+          </div>
+        </div>
+
+        
+        
+
+        <!-- Progress Indicator -->
+        <div class="bg-gray-100 px-6 py-4 border-b">
+          <div class="flex justify-between text-sm text-gray-600">
+            <span class="font-medium text-indigo-600">Personal Details</span>
+            <span>Accommodation Preferences</span>
+            <span>Lifestyle</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+            <div
+              class="bg-indigo-600 h-2 rounded-full"
+              style="width: 33%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <form id="roommateForm" class="p-6 space-y-8">
+          <!-- Personal Information Section -->
+          <section>
+            <h2
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-user-circle mr-2 text-indigo-500"></i> Personal
+              Information
+            </h2>
+            <div class="space-y-4">
+              <!-- Full Name -->
+              <div>
+                <label
+                  for="fullName"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Full Name*</label
+                >
+                <input
+                  type="text"
+                  id="fullName"
+                  name="fullName"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="John Doe"
+                />
+              </div>
+
+              <!-- Gender and Age -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="gender"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                    >Gender*</label
+                  >
+                  <select
+                    id="gender"
+                    name="gender"
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="" disabled selected>
+                      Select your gender
+                    </option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer-not-to-say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="age"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                    >Age*</label
+                  >
+                  <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="18"
+                    max="40"
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="25"
+                  />
+                  <p class="text-xs text-gray-500 mt-1">
+                    Must be between 18-40 years
+                  </p>
+                </div>
+              </div>
+
+              <!-- Contact Information -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="phone"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                    >Phone Number*</label
+                  >
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="08012345678"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="email"
+                    class="block text-sm font-medium text-gray-700 mb-1"
+                    >Email*</label
+                  >
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="you@example.com"
+                  />
+                </div>
+              </div>
+
+              <!-- Occupation -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Occupation*</label
+                >
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="occupation"
+                      value="student"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Student</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="occupation"
+                      value="working"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Working Professional</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="occupation"
+                      value="entrepreneur"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Entrepreneur</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Accommodation Preferences Section -->
+          <section>
+            <h2
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-bed mr-2 text-indigo-500"></i> Accommodation
+              Preferences
+            </h2>
+            <div class="space-y-4">
+              <!-- Location -->
+              <div>
+                <label
+                  for="location"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Preferred City/Area*</label
+                >
+                <select
+                  id="location"
+                  name="location"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="" disabled selected>
+                    Select your preferred location
+                  </option>
+                  <option value="lagos-mainland">Lagos Mainland</option>
+                  <option value="lagos-island">Lagos Island</option>
+                  <option value="abuja">Abuja</option>
+                  <option value="port-harcourt">Port Harcourt</option>
+                  <option value="ibadan">Ibadan</option>
+                  <option value="enugu">Enugu</option>
+                  <option value="other">Other (specify in notes)</option>
+                </select>
+              </div>
+
+              <!-- Budget -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                  >Monthly Budget Range (₦)*</label
+                >
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label for="minBudget" class="sr-only">Minimum</label>
+                    <input
+                      type="number"
+                      id="minBudget"
+                      name="minBudget"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      placeholder="Minimum (e.g. 50000)"
+                    />
+                  </div>
+                  <div>
+                    <label for="maxBudget" class="sr-only">Maximum</label>
+                    <input
+                      type="number"
+                      id="maxBudget"
+                      name="maxBudget"
+                      required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      placeholder="Maximum (e.g. 150000)"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accommodation Type -->
+              <div>
+                <label
+                  for="accommodationType"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Preferred Accommodation Type*</label
+                >
+                <select
+                  id="accommodationType"
+                  name="accommodationType"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="" disabled selected>
+                    Select preferred type
+                  </option>
+                  <option value="single-room">Single Room</option>
+                  <option value="1-bedroom">1 Bedroom Apartment</option>
+                  <option value="2-bedroom">2 Bedroom Apartment</option>
+                  <option value="shared-apartment">Shared Apartment</option>
+                  <option value="studio">Studio Apartment</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <!-- Room Sharing -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Are you okay with sharing a room?*</label
+                >
+                <div class="flex space-x-4">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="shareRoom"
+                      value="yes"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Yes</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="shareRoom"
+                      value="no"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">No</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Preferred Roommate Gender -->
+              <div>
+                <label
+                  for="preferredGender"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Preferred Roommate Gender*</label
+                >
+                <select
+                  id="preferredGender"
+                  name="preferredGender"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="any">Any Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="same">Same as me</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Lifestyle Preferences Section -->
+          <section>
+            <h2
+              class="text-xl font-semibold text-gray-800 mb-4 flex items-center"
+            >
+              <i class="fas fa-heart mr-2 text-indigo-500"></i> Lifestyle
+              Preferences
+            </h2>
+            <div class="space-y-4">
+              <!-- Smoking -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Do you smoke?*</label
+                >
+                <div class="flex space-x-4">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="smoking"
+                      value="yes"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Yes</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="smoking"
+                      value="no"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">No</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Drinking -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Do you drink alcohol?*</label
+                >
+                <div class="flex space-x-4">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="drinking"
+                      value="yes"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Yes</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="drinking"
+                      value="no"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">No</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pets -->
+              <div>
+                <label
+                  for="pets"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Pets Preference*</label
+                >
+                <select
+                  id="pets"
+                  name="pets"
+                  required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                  <option value="" disabled selected>
+                    Select your preference
+                  </option>
+                  <option value="owns">I own pets</option>
+                  <option value="accepts">I don't own but accept pets</option>
+                  <option value="none">No pets preferred</option>
+                </select>
+              </div>
+
+              <!-- Sleep Schedule -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Sleep Schedule*</label
+                >
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="sleepSchedule"
+                      value="early"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Early Bird</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="sleepSchedule"
+                      value="night"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Night Owl</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="sleepSchedule"
+                      value="flexible"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Flexible</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="sleepSchedule"
+                      value="moderate"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Moderate</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Living Style -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Living Style Preference*</label
+                >
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="livingStyle"
+                      value="quiet"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                      required
+                    />
+                    <span class="ml-2 text-gray-700">Quiet</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="livingStyle"
+                      value="social"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Social</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="livingStyle"
+                      value="balanced"
+                      class="h-4 w-4 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span class="ml-2 text-gray-700">Balanced</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Hobbies -->
+              <div>
+                <label
+                  for="hobbies"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Hobbies and Interests</label
+                >
+                <textarea
+                  id="hobbies"
+                  name="hobbies"
+                  rows="3"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="e.g. Reading, Football, Music, Cooking..."
+                ></textarea>
+              </div>
+
+              <!-- Special Notes -->
+              <div>
+                <label
+                  for="notes"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Special Notes</label
+                >
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Any additional information or requirements..."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Submit Button -->
+          <div class="pt-4">
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 text-white py-3 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 font-medium transition duration-150 ease-in-out"
+            >
+              Find My Perfect Roommate Match
+            </button>
+          </div>
+        </form>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="successMessage" class="hidden p-6 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+              <i class="fas fa-check text-green-600 text-xl"></i>
+            </div>
+          
+            <h3 class="mt-3 text-lg font-medium text-gray-900">
+              Submission Successful!
+            </h3>
+          
+            <div class="mt-4 bg-indigo-50 p-4 rounded-md">
+              <p class="text-sm text-gray-600">
+                We found
+                <span id="matchCount" class="font-bold text-indigo-700">several</span>
+                potential matches that are
+              </p>
+              <p id="compatibilityScore" class="text-2xl font-bold text-indigo-600 mt-1">
+                highly compatible
+              </p>
+              <p class="text-sm text-gray-600 mt-2">
+                with your preferences.
+              </p>
+            </div>
+          
+            <div class="mt-6">
+              <p class="text-sm text-gray-500">
+                We'll send you detailed matches via email shortly.
+              </p>
+              <p class="text-sm text-gray-500 mt-1">
+                Thank you for using Roommate Match Nigeria!
+              </p>
+            </div>
+          
+            <div class="mt-6">
+              <button
+                type="button"
+                onclick="resetForm()"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <i class="fas fa-redo mr-2"></i> Submit Another Response
+              </button>
+            </div>
+          </div>
+        
+      </div>
+
+      <!-- Footer Note -->
+      <div class="mt-6 text-center text-sm text-gray-500">
+        <p>
+          <i class="fas fa-lock mr-1"></i> Your information is secure and will
+          only be used for matching purposes.
+        </p>
+      </div>
+    </div>
+    <script>
+      document
+        .getElementById("roommateForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = new FormData(this);
+
+          const body = {
+            fullName: formData.get("fullName"),
+            gender: formData.get("gender"),
+            age: formData.get("age"),
+            phone: formData.get("phone"),
+            email: formData.get("email"),
+            occupation: formData.get("occupation"),
+            location: formData.get("location"),
+            minBudget: formData.get("minBudget"),
+            maxBudget: formData.get("maxBudget"),
+            accommodationType: formData.get("accommodationType"),
+            shareRoom: formData.get("shareRoom"),
+            preferredGender: formData.get("preferredGender"),
+            smoking: formData.get("smoking"),
+            drinking: formData.get("drinking"),
+            pets: formData.get("pets"),
+            sleepSchedule: formData.get("sleepSchedule"),
+            livingStyle: formData.get("livingStyle"),
+            hobbies: formData.get("hobbies"),
+            notes: formData.get("notes"),
+          };
+
+          try {
+            const res = await fetch(
+              "http://localhost:5000/api/cotenancy/register",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            );
+
+            if (res.ok) {
+              // HIDE the form
+              document.getElementById("roommateForm").classList.add("hidden");
+              // SHOW the success message
+              document
+                .getElementById("successMessage")
+                .classList.remove("hidden");
+              // Scroll user to top nicely
+              window.scrollTo(0, 0);
+
+              // OPTIONAL: reset form after a few seconds
+              setTimeout(() => {
+                resetForm();
+              }, 5000); // 5 seconds after success
+            } else {
+              alert("Failed to submit form. Please try again.");
+            }
+          } catch (err) {
+            console.error(err);
+            alert(
+              "Error submitting form. Please check your network or server."
+            );
+          }
+        });
+
+      function resetForm() {
+        const form = document.getElementById("roommateForm");
+        form.reset();
+
+        // Hide success message
+        document.getElementById("successMessage").classList.add("hidden");
+
+        // Show form again (if you want user to submit another)
+        form.classList.remove("hidden");
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Details | NaijaRent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        #propertyMap { 
+            height: 400px; 
+            border-radius: 0.5rem;
+            z-index: 0;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- Back button -->
+        <a href="properties.html" class="inline-flex items-center text-indigo-600 hover:text-indigo-800 mb-4">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Listings
+        </a>
+
+        <!-- Loading state -->
+        <div id="loading" class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-600 mb-4"></div>
+            <p class="text-gray-600">Loading property details...</p>
+        </div>
+
+        <!-- Property Details Container -->
+        <div id="propertyContainer" class="hidden bg-white rounded-lg shadow-md overflow-hidden">
+            <!-- Property Image Gallery -->
+            <div class="h-64 md:h-96 bg-gray-200 relative">
+                <img id="propertyImage" src="" alt="Property image" class="w-full h-full object-cover">
+                <div class="absolute bottom-4 right-4 bg-white px-3 py-1 rounded-full shadow-md">
+                    <span id="propertyPrice" class="font-bold text-indigo-700 text-lg"></span>
+                </div>
+            </div>
+
+            <!-- Property Details -->
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Main Details -->
+                <div class="md:col-span-2">
+                    <h1 id="propertyTitle" class="text-2xl font-bold text-gray-800 mb-2"></h1>
+                    <div class="flex items-center text-gray-600 mb-4">
+                        <i class="fas fa-map-marker-alt mr-2"></i>
+                        <span id="propertyLocation"></span>
+                    </div>
+                    
+                    <!-- Property Features -->
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <div class="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                            <i class="fas fa-bed text-indigo-600 mr-2"></i>
+                            <span id="propertyBedrooms" class="text-gray-700"></span>
+                        </div>
+                        <div class="flex items-center bg-gray-100 px-3 py-1 rounded-full">
+                            <i class="fas fa-home text-indigo-600 mr-2"></i>
+                            <span id="propertyType" class="text-gray-700"></span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-8">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-3">Description</h2>
+                        <p id="propertyDescription" class="text-gray-600"></p>
+                    </div>
+
+                    <!-- Amenities -->
+                    <div class="mb-8">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-3">Amenities</h2>
+                        <div id="propertyAmenities" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Sidebar with Contact and Map -->
+                <div class="space-y-6">
+                    <!-- Contact Card -->
+                    <div class="bg-indigo-50 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Contact Landlord</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="bg-indigo-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-user text-indigo-600"></i>
+                            </div>
+                            <div>
+                                <p id="landlordName" class="font-medium text-gray-800"></p>
+                                <p id="landlordType" class="text-sm text-gray-600"></p>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <a id="landlordPhone" href="#" class="flex items-center text-gray-700 hover:text-indigo-600">
+                                <i class="fas fa-phone mr-2"></i>
+                                <span></span>
+                            </a>
+                            <a id="landlordEmail" href="#" class="flex items-center text-gray-700 hover:text-indigo-600">
+                                <i class="fas fa-envelope mr-2"></i>
+                                <span></span>
+                            </a>
+                        </div>
+                        <button class="w-full mt-4 bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition duration-150">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Message
+                        </button>
+                    </div>
+
+                    <!-- Map -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Location</h3>
+                        <div id="propertyMap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error state -->
+        <div id="errorContainer" class="hidden text-center py-12">
+            <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                <i class="fas fa-exclamation-circle text-red-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Property Not Found</h3>
+            <p class="text-gray-600 mb-4">The property you're looking for doesn't exist or may have been removed.</p>
+            <a href="/listings.html" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                <i class="fas fa-home mr-2"></i> Browse Listings
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Get property ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const propertyId = urlParams.get('id');
+            
+            if (!propertyId) {
+                showError("No property ID provided");
+                return;
+            }
+
+            try {
+                // Fetch property data
+                const response = await fetch(`/api/properties/${propertyId}`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showError("Property not found");
+                    } else {
+                        showError("Failed to load property details");
+                    }
+                    return;
+                }
+
+                const property = await response.json();
+                renderProperty(property);
+                initMap(property.latitude, property.longitude, property.title);
+                
+            } catch (error) {
+                console.error("Error fetching property:", error);
+                showError("Network error occurred");
+            }
+        });
+
+        function renderProperty(property) {
+            // Hide loading, show property container
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('propertyContainer').classList.remove('hidden');
+
+            // Set basic property info
+            document.getElementById('propertyTitle').textContent = property.title;
+            document.getElementById('propertyLocation').textContent = property.location;
+            document.getElementById('propertyDescription').textContent = property.description;
+            document.getElementById('propertyPrice').textContent = `₦${property.price.toLocaleString()}/month`;
+            document.getElementById('propertyBedrooms').textContent = `${property.bedrooms} ${property.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}`;
+            document.getElementById('propertyType').textContent = property.property_type;
+
+            // Set image (placeholder if none)
+            const imgElement = document.getElementById('propertyImage');
+            imgElement.src = property.image_url || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80';
+            imgElement.alt = property.title;
+
+            // Set amenities
+            const amenitiesContainer = document.getElementById('propertyAmenities');
+            amenitiesContainer.innerHTML = '';
+            
+            const amenities = property.amenities || [];
+            amenities.forEach(amenity => {
+                const amenityElement = document.createElement('div');
+                amenityElement.className = 'flex items-center';
+                amenityElement.innerHTML = `
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    <span class="text-gray-700">${amenity}</span>
+                `;
+                amenitiesContainer.appendChild(amenityElement);
+            });
+
+            // Set landlord info (placeholder for now)
+            document.getElementById('landlordName').textContent = property.landlord_name || 'John Doe';
+            document.getElementById('landlordType').textContent = property.landlord_type || 'Verified Landlord';
+            document.getElementById('landlordPhone').href = `tel:${property.landlord_phone || '+2348012345678'}`;
+            document.getElementById('landlordPhone').querySelector('span').textContent = property.landlord_phone || '+234 801 234 5678';
+            document.getElementById('landlordEmail').href = `mailto:${property.landlord_email || 'landlord@example.com'}`;
+            document.getElementById('landlordEmail').querySelector('span').textContent = property.landlord_email || 'landlord@example.com';
+        }
+
+        function initMap(lat, lng, title) {
+            const map = L.map('propertyMap').setView([lat, lng], 15);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            const marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<b>${title}</b><br>This property is located here`)
+                .openPopup();
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.classList.remove('hidden');
+            
+            if (message) {
+                errorContainer.querySelector('h3').textContent = message;
+            }
+        }
+    </script>
+</body>
+</html>
